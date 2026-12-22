@@ -1,0 +1,44 @@
+[
+  {
+    "id": "neuro",
+    "titleEn": "Neurology",
+    "titleFa": "بیماری‌های اعصاب",
+    "category": "medical",
+    "cover": "assets/neuro.jpg",
+    "desc": "Clinical neurology, central and peripheral nervous system disorders, and diagnostic localization.",
+    "resources": []
+  },
+  {
+    "id": "neuro-path",
+    "titleEn": "Neuropathology",
+    "titleFa": "پاتولوژی اعصاب",
+    "category": "medical",
+    "cover": "assets/neuro_path.jpg",
+    "desc": "Cellular mechanisms, vascular lesions, neurodegenerative changes, and CNS neoplasms.",
+    "resources": []
+  },
+  {
+    "id": "neuro-pharma",
+    "titleEn": "Neuropharmacology",
+    "titleFa": "فارماکولوژی اعصاب",
+    "category": "medical",
+    "cover": "assets/neuro_pharma.jpg",
+    "desc": "CNS therapeutics, anticonvulsants, anesthetics, and neurotransmitter modulation.",
+    "resources": []
+  },
+  {
+    "id": "psych",
+    "titleEn": "Intro to Psychiatry",
+    "titleFa": "مقدمات روانشناسی و روانپزشکی",
+    "category": "medical",
+    "cover": "assets/psych.jpg",
+    "desc": "Foundations of human behavior, psychopathology, mental status examination, and mood disorders.",
+    "resources": [
+      {
+        "title": "جزوه کامل مقدمات روانشناسی",
+        "type": "notes",
+        "path": "tomes/psych/notes.html"
+      }
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+let grimoires = [];
 const NOTES_STORAGE_KEY = "firelink_grimoire_notes_v1";
 
 const resourceMeta = {
@@ -113,7 +114,7 @@ function openBookModal(book) {
   if (!book.resources || book.resources.length === 0) {
     modalResources.innerHTML = `
       <div class="modal-empty-res">
-        <p>هنوز جزوه یا آزمونی متصل نشده است.<br>فایل را در پوشه <strong>tomes</strong> قرار بده و یک خط به <strong>books.js</strong> اضافه کن.</p>
+        <p>هنوز جزوه یا آزمونی متصل نشده است.<br>فایل را در پوشه <strong>tomes</strong> قرار بده یا از طریق ربات تلگرام اضافه کن.</p>
       </div>
     `;
   } else {
@@ -236,7 +237,20 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") modal.classList.remove("open");
 });
 
-renderBooks();
+/* --- Load Books from books.json --- */
+async function loadBooks() {
+  try {
+    const res = await fetch(`books.json?v=${Date.now()}`);
+    if (!res.ok) throw new Error("Failed to fetch books.json");
+    grimoires = await res.json();
+    renderBooks();
+  } catch (err) {
+    grid.innerHTML = `<div class="empty-shelf">خطا در بارگذاری لیست کتاب‌ها (books.json)</div>`;
+    console.error(err);
+  }
+}
+
+loadBooks();
 
 /* --- Bonfire Embers --- */
 (function initEmbers() {
