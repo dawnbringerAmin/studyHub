@@ -1,0 +1,349 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#emberCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.layout {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  min-height: 100vh;
+}
+
+/* Sidebar Layout */
+.sidebar {
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  text-align: center;
+  padding-bottom: 20px;
+}
+
+.search-box {
+  margin: 18px 0;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 10px 14px;
+  outline: none;
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.nav-label {
+  display: block;
+  margin: 6px 0 4px 4px;
+}
+
+.nav-btn {
+  text-align: left;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+/* Ambient Sound Layout */
+.ambient-box {
+  margin-top: 22px;
+  padding: 12px;
+}
+
+.ambient-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.ambient-header .nav-label {
+  margin: 0;
+}
+
+.ambient-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ambient-btn {
+  padding: 6px 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ambient-controls input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  text-align: center;
+}
+
+.backup-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.backup-btn {
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+/* Main Content Layout */
+.main-content {
+  padding: 28px 44px 70px;
+  max-width: 1380px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hero-banner {
+  position: relative;
+  height: 265px;
+  overflow: hidden;
+  margin-bottom: 40px;
+}
+
+.banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.banner-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 32px 38px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 12px;
+  margin-bottom: 34px;
+}
+
+/* Bookshelf Grid */
+.bookshelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 54px 30px;
+}
+
+.book-card {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  perspective: 900px;
+  position: relative;
+}
+
+.book-cover-wrap {
+  position: relative;
+  width: 88%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  transform-origin: bottom center;
+  z-index: 3;
+}
+
+.book-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.resource-pip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  padding: 3px 8px;
+}
+
+.shelf-ledge {
+  width: calc(100% + 26px);
+  height: 16px;
+  margin-top: -3px;
+  position: relative;
+  z-index: 2;
+}
+
+.book-meta {
+  padding-top: 14px;
+  text-align: center;
+  width: 100%;
+}
+
+.empty-shelf {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+/* Modal Layout */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  padding: 32px;
+  position: relative;
+  overflow-y: auto;
+}
+
+.close-modal {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.modal-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.divider {
+  height: 1px;
+  margin: 14px 0;
+}
+
+/* Note Section (Top of Modal) */
+.modal-note-section {
+  margin-bottom: 18px;
+}
+
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.modal-note-section textarea {
+  width: 100%;
+  min-height: 76px;
+  max-height: 180px;
+  resize: vertical;
+  padding: 10px 12px;
+  outline: none;
+  direction: rtl;
+}
+
+/* Resources List (Scrolls independently below Note) */
+.resources-header {
+  margin-bottom: 10px;
+}
+
+.modal-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 215px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.resource-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  padding: 11px 15px;
+  direction: rtl;
+}
+
+.resource-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.resource-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.resource-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 850px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .main-content { padding: 20px; }
+  .modal-body { grid-template-columns: 1fr; }
+  .modal-cover-frame { max-width: 180px; margin: 0 auto; }
+}

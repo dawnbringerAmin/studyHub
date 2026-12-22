@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Firelink Shrine — The Grand Archive</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+
+  <canvas id="emberCanvas" aria-hidden="true"></canvas>
+  <audio id="ambientAudio" src="assets/ambient.mp3" loop preload="none"></audio>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="bonfire-sigil">✦</div>
+        <h1>FIRELINK</h1>
+        <p class="subtitle">The Grand Archive</p>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search tomes..." autocomplete="off" />
+      </div>
+
+      <nav class="nav-menu">
+        <span class="nav-label">SANCTUARY</span>
+        <button class="nav-btn active" data-filter="all">All Grimoires</button>
+        <button class="nav-btn" data-filter="medical">Medical Archives</button>
+        <button class="nav-btn" data-filter="personal">Personal Lore</button>
+      </nav>
+
+      <!-- Ambient Sound Control -->
+      <div class="ambient-box">
+        <div class="ambient-header">
+          <span class="nav-label">AMBIENT SOUND</span>
+          <span class="ambient-status" id="ambientStatus">OFF</span>
+        </div>
+        <div class="ambient-controls">
+          <button class="ambient-btn" id="ambientToggle" title="Play / Pause Ambient">▶ Play</button>
+          <input type="range" id="ambientVolume" min="0" max="1" step="0.05" value="0.35" aria-label="Volume" />
+        </div>
+      </div>
+
+      <!-- Footer + Notes Backup -->
+      <div class="sidebar-footer">
+        <div class="backup-controls">
+          <button class="backup-btn" id="exportNotesBtn" title="دانلود بکاپ یادداشت‌ها">Export Notes</button>
+          <button class="backup-btn" id="importNotesBtn" title="بازیابی بکاپ یادداشت‌ها">Import Notes</button>
+          <input type="file" id="importNotesInput" accept=".json" hidden />
+        </div>
+        <p class="quote">"Seek strength. The rest will follow."</p>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <main class="main-content">
+      <header class="hero-banner">
+        <img src="assets/banner.png" alt="Firelink Shrine Banner" class="banner-img" onerror="this.style.display='none'">
+        <div class="banner-overlay">
+          <span class="era-tag">BONFIRE LIT</span>
+          <h2>The Scholar's Library</h2>
+          <p>A dark sanctuary for medical mastery and personal curiosity.</p>
+        </div>
+      </header>
+
+      <section class="library-section">
+        <div class="section-header">
+          <h3 id="shelfTitle">ALL GRIMOIRES</h3>
+          <span class="tome-count" id="tomeCount">4 Tomes</span>
+        </div>
+
+        <div class="bookshelf-grid" id="bookshelfGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Book Modal -->
+  <div class="modal-backdrop" id="bookModal">
+    <div class="modal-card">
+      <span class="gothic-corner tl"></span>
+      <span class="gothic-corner tr"></span>
+      <span class="gothic-corner bl"></span>
+      <span class="gothic-corner br"></span>
+
+      <button class="close-modal" id="closeModal" aria-label="Close">&times;</button>
+      <div class="modal-body">
+        <div class="modal-cover-frame">
+          <img id="modalCover" src="" alt="Book Cover" class="modal-cover" />
+        </div>
+
+        <div class="modal-info">
+          <span class="modal-category" id="modalCategory">MEDICAL ARCHIVES</span>
+          <h2 id="modalTitle">Book Title</h2>
+          <p class="modal-fa" id="modalFaTitle">عنوان فارسی</p>
+          <div class="divider"></div>
+
+          <!-- Personal Note FIRST (always visible at top) -->
+          <div class="modal-note-section">
+            <div class="note-header">
+              <span>✦ SCHOLAR'S NOTE</span>
+              <span class="note-status" id="noteStatus"></span>
+            </div>
+            <textarea
+              id="modalNoteInput"
+              rows="3"
+              placeholder="تاریخ امتحان، نکات مهم یا یادآوری‌های این درس را اینجا بنویس (ذخیره خودکار)..."
+            ></textarea>
+          </div>
+
+          <!-- Resources BELOW (scrolls independently) -->
+          <div class="resources-header">
+            <span>✦ SCROLLS &amp; TRIALS</span>
+          </div>
+          <div class="modal-resources" id="modalResources"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="books.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
