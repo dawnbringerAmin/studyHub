@@ -40,5 +40,14 @@
         "path": "tomes/psych/notes.html"
       }
     ]
+  },
+  {
+    "id": "general-surgery",
+    "titleEn": "General Surgery",
+    "titleFa": "مقدمات جراحی",
+    "category": "medical",
+    "cover": "assets/general-surgery.jpg",
+    "desc": "",
+    "resources": []
   }
 ]
