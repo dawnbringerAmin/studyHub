@@ -27,8 +27,7 @@
 
       <nav class="nav-menu">
         <span class="nav-label">SANCTUARY</span>
-        <button class="nav-btn active" data-filter="all">All Grimoires</button>
-        <button class="nav-btn" data-filter="medical">Medical Archives</button>
+        <button class="nav-btn active" data-filter="medical">Medical Archives</button>
         <button class="nav-btn" data-filter="personal">Personal Lore</button>
       </nav>
 
@@ -68,11 +67,58 @@
 
       <section class="library-section">
         <div class="section-header">
-          <h3 id="shelfTitle">ALL GRIMOIRES</h3>
-          <span class="tome-count" id="tomeCount">4 Tomes</span>
+          <h3 id="shelfTitle">MEDICAL ARCHIVES</h3>
+          <span class="tome-count" id="tomeCount">0 Tomes</span>
         </div>
 
+        <!-- Medical Grimoires Shelf -->
         <div class="bookshelf-grid" id="bookshelfGrid"></div>
+
+        <!-- Personal Lore: Pixel Stickers Hub (images live in theme.css) -->
+        <div class="personal-lore-hub" id="personalLoreHub" hidden>
+          <div class="lore-stickers-grid">
+            <button type="button" class="lore-sticker-btn" id="openNutritionBtn" data-lore="nutrition">
+              <span class="lore-sticker-art lore-icon-nutrition" aria-hidden="true"></span>
+              <span class="lore-sticker-title">Estus &amp; Nutrition</span>
+              <span class="lore-sticker-sub">تغذیه، کالری و نمودارها</span>
+            </button>
+
+            <button type="button" class="lore-sticker-btn is-locked" id="openTrainingBtn" data-lore="training" disabled>
+              <span class="lore-sticker-art lore-icon-training" aria-hidden="true"></span>
+              <span class="lore-sticker-title">Bonfire &amp; Training</span>
+              <span class="lore-sticker-sub">ورزش و تمرین (به‌زودی)</span>
+            </button>
+
+            <!-- بخش‌های آینده Personal Lore به همین شکل اینجا اضافه می‌شوند -->
+          </div>
+        </div>
+
+        <!-- Personal Lore: Nutrition Analytics Dashboard -->
+        <div class="nutrition-dashboard" id="nutritionDashboard" dir="rtl" hidden>
+          <div class="nutrition-topbar">
+            <button type="button" class="lore-back-btn" id="backToLoreBtn">← بازگشت به Personal Lore</button>
+            <span class="nutrition-updated" id="nutritionUpdatedAt"></span>
+          </div>
+
+          <div class="nutrition-status-msg" id="nutritionStatusMsg" hidden></div>
+
+          <div class="nutrition-content" id="nutritionContent">
+            <!-- کارت وضعیت امروز / آخرین روز -->
+            <div class="nutrition-today-card" id="nutritionTodayCard"></div>
+
+            <!-- کارت‌های آمار خلاصه -->
+            <div class="nutrition-summary-grid" id="nutritionSummaryGrid"></div>
+
+            <!-- نمودارهای تحلیلی -->
+            <div class="nutrition-charts-grid" id="nutritionChartsGrid"></div>
+
+            <!-- آرشیو روزهای گذشته -->
+            <div class="nutrition-archive-section">
+              <h4 class="nutrition-block-title">✦ آرشیو روزهای ثبت‌شده</h4>
+              <div class="nutrition-archive-list" id="nutritionArchiveList"></div>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
