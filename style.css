@@ -423,3 +423,322 @@ body {
 .legend-dot {
   width: 10px;
   height: 10px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Vertical Bar Chart Layout */
+.bar-chart-wrap {
+  position: relative;
+  height: 215px;
+  padding-top: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.bar-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 8px;
+  height: 175px;
+  position: relative;
+  z-index: 2;
+  direction: ltr;
+}
+
+.bar-col {
+  flex: 1;
+  max-width: 46px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.bar-track-v {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+}
+
+.bar-fill-v {
+  width: 72%;
+  min-height: 4px;
+  position: relative;
+}
+
+.bar-val,
+.bar-date {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.chart-ref-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.chart-ref-label {
+  padding: 1px 6px;
+  transform: translateY(-55%);
+}
+
+/* Macro Donut Chart Layout */
+.donut-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+
+.donut-ring {
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.donut-hole {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+}
+
+.donut-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.donut-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+/* Archive Days List Layout */
+.nutrition-archive-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nutrition-archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.archive-day {
+  overflow: hidden;
+}
+
+.archive-day-summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.archive-day-summary::-webkit-details-marker {
+  display: none;
+}
+
+.archive-day-meta,
+.archive-day-stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+
+.archive-entries {
+  padding: 12px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.archive-entry {
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.archive-entry-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.archive-entry-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* Modal Layout */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  max-width: 800px;
+  width: 100%;
+  max-height: 90vh;
+  padding: 32px;
+  position: relative;
+  overflow-y: auto;
+}
+
+.close-modal {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 1.9rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-body {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.modal-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.divider {
+  height: 1px;
+  margin: 14px 0;
+}
+
+/* Note Section (Top of Modal) */
+.modal-note-section {
+  margin-bottom: 18px;
+}
+
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.modal-note-section textarea {
+  width: 100%;
+  min-height: 76px;
+  max-height: 180px;
+  resize: vertical;
+  padding: 10px 12px;
+  outline: none;
+  direction: rtl;
+}
+
+/* Resources List (Scrolls independently below Note) */
+.resources-header {
+  margin-bottom: 10px;
+}
+
+.modal-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 215px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.resource-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  text-decoration: none;
+  padding: 11px 15px;
+  direction: rtl;
+}
+
+.resource-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.resource-icon {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.resource-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 850px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .main-content { padding: 20px; }
+  .modal-body { grid-template-columns: 1fr; }
+  .modal-cover-frame { max-width: 180px; margin: 0 auto; }
+  .macro-bars-grid { grid-template-columns: 1fr; }
+  .nutrition-charts-grid { grid-template-columns: 1fr; }
+  .lore-sticker-art { width: 124px; height: 124px; }
+}
