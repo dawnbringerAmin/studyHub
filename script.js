@@ -1,5 +1,26 @@
 let grimoires = [];
 const NOTES_STORAGE_KEY = "firelink_grimoire_notes_v1";
+const NUTRITION_DATA_URL = "tomes/nutrition/data.json";
+
+const DEFAULT_NUTRITION_PROFILE = {
+  currentWeight: 75,
+  targetWeight: 68,
+  bmr: 1533,
+  targets: {
+    rest: {
+      label: "روز استراحت 🛋️",
+      calories: 1700, calMin: 1600, calMax: 1800,
+      protein: 90, proteinMin: 80,
+      carbs: 210, fat: 55, fiber: 28
+    },
+    training: {
+      label: "روز تمرین 🏋️",
+      calories: 1950, calMin: 1850, calMax: 2050,
+      protein: 105, proteinMin: 90,
+      carbs: 260, fat: 55, fiber: 29
+    }
+  }
+};
 
 const resourceMeta = {
   notes: {
@@ -20,11 +41,24 @@ const resourceMeta = {
   }
 };
 
+/* --- DOM Elements --- */
 const grid = document.getElementById("bookshelfGrid");
 const countLabel = document.getElementById("tomeCount");
 const shelfTitle = document.getElementById("shelfTitle");
 const searchInput = document.getElementById("searchInput");
 const navButtons = document.querySelectorAll(".nav-btn");
+
+const personalLoreHub = document.getElementById("personalLoreHub");
+const openNutritionBtn = document.getElementById("openNutritionBtn");
+const nutritionDashboard = document.getElementById("nutritionDashboard");
+const backToLoreBtn = document.getElementById("backToLoreBtn");
+const nutritionUpdatedAt = document.getElementById("nutritionUpdatedAt");
+const nutritionStatusMsg = document.getElementById("nutritionStatusMsg");
+const nutritionContent = document.getElementById("nutritionContent");
+const nutritionTodayCard = document.getElementById("nutritionTodayCard");
+const nutritionSummaryGrid = document.getElementById("nutritionSummaryGrid");
+const nutritionChartsGrid = document.getElementById("nutritionChartsGrid");
+const nutritionArchiveList = document.getElementById("nutritionArchiveList");
 
 const modal = document.getElementById("bookModal");
 const closeModalBtn = document.getElementById("closeModal");
@@ -32,9 +66,24 @@ const modalResources = document.getElementById("modalResources");
 const modalNoteInput = document.getElementById("modalNoteInput");
 const noteStatus = document.getElementById("noteStatus");
 
-let currentFilter = "all";
+let currentView = "medical"; // "medical" | "personal-hub" | "personal-nutrition"
 let activeBookId = null;
 let saveTimer = null;
+
+/* --- Helpers --- */
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function shortDate(dateStr) {
+  const parts = String(dateStr || "").split("-");
+  return parts.length === 3 ? `${parts[1]}/${parts[2]}` : dateStr;
+}
 
 /* --- Notes Storage Helpers --- */
 function loadAllNotes() {
@@ -51,19 +100,51 @@ function saveBookNote(bookId, text) {
   localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
 }
 
+/* --- View Switching --- */
+function setView(viewName) {
+  currentView = viewName;
+
+  grid.hidden = viewName !== "medical";
+  personalLoreHub.hidden = viewName !== "personal-hub";
+  nutritionDashboard.hidden = viewName !== "personal-nutrition";
+
+  navButtons.forEach(btn => {
+    const isMedicalBtn = btn.dataset.filter === "medical";
+    const isPersonalBtn = btn.dataset.filter === "personal";
+    btn.classList.toggle(
+      "active",
+      (viewName === "medical" && isMedicalBtn) ||
+      ((viewName === "personal-hub" || viewName === "personal-nutrition") && isPersonalBtn)
+    );
+  });
+
+  if (viewName === "medical") {
+    shelfTitle.textContent = "MEDICAL ARCHIVES";
+    renderBooks();
+  } else if (viewName === "personal-hub") {
+    shelfTitle.textContent = "PERSONAL LORE";
+    countLabel.textContent = "2 Relics";
+  } else if (viewName === "personal-nutrition") {
+    shelfTitle.textContent = "ESTUS & NUTRITION";
+    countLabel.textContent = "Loading...";
+    loadNutritionDashboard();
+  }
+}
+
 /* --- Render Bookshelf --- */
 function renderBooks() {
   const query = searchInput.value.trim().toLowerCase();
 
   const filtered = grimoires.filter(book => {
-    const matchesCategory = currentFilter === "all" || book.category === currentFilter;
     const matchesSearch =
       book.titleEn.toLowerCase().includes(query) ||
       book.titleFa.includes(query);
-    return matchesCategory && matchesSearch;
+    return matchesSearch;
   });
 
-  countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? "Tome" : "Tomes"}`;
+  if (currentView === "medical") {
+    countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? "Tome" : "Tomes"}`;
+  }
   grid.innerHTML = "";
 
   if (filtered.length === 0) {
@@ -82,12 +163,12 @@ function renderBooks() {
     card.innerHTML = `
       <div class="book-cover-wrap">
         ${badgeHTML}
-        <img src="${book.cover}" alt="${book.titleEn}" />
+        <img src="${book.cover}" alt="${escapeHtml(book.titleEn)}" />
       </div>
       <div class="shelf-ledge"></div>
       <div class="book-meta">
-        <div class="book-title-en">${book.titleEn}</div>
-        <div class="book-title-fa">${book.titleFa}</div>
+        <div class="book-title-en">${escapeHtml(book.titleEn)}</div>
+        <div class="book-title-fa">${escapeHtml(book.titleFa)}</div>
       </div>
     `;
     card.addEventListener("click", () => openBookModal(book));
@@ -99,17 +180,14 @@ function renderBooks() {
 function openBookModal(book) {
   activeBookId = book.id;
   document.getElementById("modalCover").src = book.cover;
-  document.getElementById("modalCategory").textContent =
-    book.category === "medical" ? "MEDICAL ARCHIVES" : "PERSONAL LORE";
+  document.getElementById("modalCategory").textContent = "MEDICAL ARCHIVES";
   document.getElementById("modalTitle").textContent = book.titleEn;
   document.getElementById("modalFaTitle").textContent = book.titleFa;
 
-  // Load saved note at the top
   const notes = loadAllNotes();
   modalNoteInput.value = notes[book.id] || "";
   noteStatus.textContent = "";
 
-  // Render resource links below
   modalResources.innerHTML = "";
   if (!book.resources || book.resources.length === 0) {
     modalResources.innerHTML = `
@@ -129,7 +207,7 @@ function openBookModal(book) {
         <div class="resource-right">
           <div class="resource-icon">${meta.icon}</div>
           <div class="resource-text">
-            <span class="resource-title">${item.title}</span>
+            <span class="resource-title">${escapeHtml(item.title)}</span>
             <span class="resource-tag">${meta.label}</span>
           </div>
         </div>
@@ -140,6 +218,394 @@ function openBookModal(book) {
   }
 
   modal.classList.add("open");
+}
+
+/* --- Personal Lore: Nutrition Analytics Dashboard --- */
+async function loadNutritionDashboard() {
+  nutritionStatusMsg.hidden = false;
+  nutritionStatusMsg.textContent = "در حال بارگذاری داده‌های تغذیه از Firelink Shrine...";
+  nutritionContent.hidden = true;
+  nutritionUpdatedAt.textContent = "";
+
+  try {
+    const res = await fetch(`${NUTRITION_DATA_URL}?v=${Date.now()}`);
+    if (!res.ok) throw new Error("فایل data.json پیدا نشد.");
+    const data = await res.json();
+
+    const days = Array.isArray(data.days) ? data.days : [];
+    const profile = data.profile || DEFAULT_NUTRITION_PROFILE;
+
+    if (days.length === 0) {
+      countLabel.textContent = "0 Days";
+      nutritionStatusMsg.textContent = "هنوز هیچ روزی ثبت نشده است. از طریق ربات تلگرام روی دکمه «☁️ ذخیره در Firelink Shrine» بزن.";
+      return;
+    }
+
+    countLabel.textContent = `${days.length} ${days.length === 1 ? "Day" : "Days"} Logged`;
+    nutritionUpdatedAt.textContent = data.updatedAt ? `آخرین همگام‌سازی: ${data.updatedAt}` : "";
+
+    renderNutritionDashboard(days, profile);
+
+    nutritionStatusMsg.hidden = true;
+    nutritionContent.hidden = false;
+  } catch (err) {
+    countLabel.textContent = "Offline";
+    nutritionStatusMsg.textContent = "خطا در خواندن فایل tomes/nutrition/data.json — مطمئن شو حداقل یک بار از ربات روی دکمه «☁️ ذخیره در Firelink Shrine» زده‌ای.";
+    console.error(err);
+  }
+}
+
+function getDayTarget(day, profile) {
+  const targets = profile.targets || DEFAULT_NUTRITION_PROFILE.targets;
+  return day.isTrainingDay ? targets.training : targets.rest;
+}
+
+function renderNutritionDashboard(days, profile) {
+  const bmr = profile.bmr || 1533;
+  const latestDay = days[0];
+
+  renderTodayCard(latestDay, profile, bmr);
+  renderSummaryStats(days, profile);
+  renderCharts(days, profile, bmr);
+  renderArchiveList(days, profile);
+}
+
+function renderTodayCard(day, profile, bmr) {
+  const mode = getDayTarget(day, profile);
+  const t = day.totals || { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+
+  let calFillClass = "fill-cal";
+  let statusBadge = "";
+
+  if (day.isIncomplete) {
+    statusBadge = `<span class="today-badge is-incomplete">📝 ثبت ناقص</span>`;
+  } else if (t.calories > mode.calMax) {
+    calFillClass += " is-over";
+    statusBadge = `<span class="today-badge is-over">🔴 بالاتر از سقف</span>`;
+  } else if (t.calories < bmr) {
+    calFillClass += " is-low";
+    statusBadge = `<span class="today-badge is-incomplete">⚠️ زیر BMR</span>`;
+  } else if (t.calories >= mode.calMin) {
+    statusBadge = `<span class="today-badge is-ok">🟢 داخل بازه هدف</span>`;
+  } else {
+    statusBadge = `<span class="today-badge">🟡 کمتر از هدف</span>`;
+  }
+
+  const modeBadge = day.isTrainingDay
+    ? `<span class="today-badge is-training">🏋️ روز تمرین</span>`
+    : `<span class="today-badge is-rest">🛋️ روز استراحت</span>`;
+
+  const incompleteBanner = day.isIncomplete
+    ? `<div class="today-incomplete-note">⚠️ اطلاعات این روز به‌صورت <strong>ناقص</strong> علامت‌گذاری شده است؛ این روز در میانگین‌های هفتگی محاسبه نمی‌شود.</div>`
+    : "";
+
+  const pct = (val, target) => Math.min(100, Math.round((val / (target || 1)) * 100));
+
+  nutritionTodayCard.innerHTML = `
+    <div class="today-header">
+      <div class="today-title">🔥 آخرین گزارش ثبت‌شده (${escapeHtml(day.date)})</div>
+      <div class="today-badges">
+        ${modeBadge}
+        ${statusBadge}
+      </div>
+    </div>
+    ${incompleteBanner}
+    <div class="macro-bars-grid">
+      <div class="macro-bar-item is-primary">
+        <div class="macro-bar-head">
+          <span class="macro-bar-label">🔥 کالری کل</span>
+          <span class="macro-bar-nums"><strong>${t.calories}</strong> / ${mode.calories} kcal</span>
+        </div>
+        <div class="macro-track">
+          <div class="macro-fill ${calFillClass}" style="width: ${pct(t.calories, mode.calories)}%"></div>
+        </div>
+      </div>
+
+      <div class="macro-bar-item">
+        <div class="macro-bar-head">
+          <span class="macro-bar-label">🥩 پروتئین</span>
+          <span class="macro-bar-nums"><strong>${t.protein}g</strong> / ${mode.protein}g</span>
+        </div>
+        <div class="macro-track">
+          <div class="macro-fill fill-protein" style="width: ${pct(t.protein, mode.protein)}%"></div>
+        </div>
+      </div>
+
+      <div class="macro-bar-item">
+        <div class="macro-bar-head">
+          <span class="macro-bar-label">🍚 کربوهیدرات</span>
+          <span class="macro-bar-nums"><strong>${t.carbs}g</strong> / ${mode.carbs}g</span>
+        </div>
+        <div class="macro-track">
+          <div class="macro-fill fill-carbs" style="width: ${pct(t.carbs, mode.carbs)}%"></div>
+        </div>
+      </div>
+
+      <div class="macro-bar-item">
+        <div class="macro-bar-head">
+          <span class="macro-bar-label">🥑 چربی</span>
+          <span class="macro-bar-nums"><strong>${t.fat}g</strong> / ${mode.fat}g</span>
+        </div>
+        <div class="macro-track">
+          <div class="macro-fill fill-fat" style="width: ${pct(t.fat, mode.fat)}%"></div>
+        </div>
+      </div>
+
+      <div class="macro-bar-item">
+        <div class="macro-bar-head">
+          <span class="macro-bar-label">🌿 فیبر</span>
+          <span class="macro-bar-nums"><strong>${t.fiber}g</strong> / ${mode.fiber}g</span>
+        </div>
+        <div class="macro-track">
+          <div class="macro-fill fill-fiber" style="width: ${pct(t.fiber, mode.fiber)}%"></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSummaryStats(days, profile) {
+  const recentComplete = days.filter(d => !d.isIncomplete).slice(0, 7);
+  const count = recentComplete.length;
+
+  if (count === 0) {
+    nutritionSummaryGrid.innerHTML = `
+      <div class="stat-card">
+        <span class="stat-label">میانگین روزهای کامل</span>
+        <span class="stat-value">—</span>
+        <span class="stat-sub">فعلاً همه روزهای ثبت‌شده ناقص هستند</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">تعداد کل روزهای آرشیو</span>
+        <span class="stat-value">${days.length} روز</span>
+        <span class="stat-sub">ثبت‌شده از طریق تلگرام</span>
+      </div>
+    `;
+    return;
+  }
+
+  const avgCal = Math.round(recentComplete.reduce((s, d) => s + (d.totals?.calories || 0), 0) / count);
+  const avgPro = Math.round(recentComplete.reduce((s, d) => s + (d.totals?.protein || 0), 0) / count);
+  const avgFiber = Math.round(recentComplete.reduce((s, d) => s + (d.totals?.fiber || 0), 0) / count);
+
+  const onTargetDays = recentComplete.filter(d => {
+    const mode = getDayTarget(d, profile);
+    const c = d.totals?.calories || 0;
+    return c >= mode.calMin && c <= mode.calMax;
+  }).length;
+
+  nutritionSummaryGrid.innerHTML = `
+    <div class="stat-card">
+      <span class="stat-label">میانگین کالری (${count} روز کامل)</span>
+      <span class="stat-value">${avgCal} kcal</span>
+      <span class="stat-sub">BMR پایه: ${profile.bmr || 1533} kcal</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">میانگین پروتئین</span>
+      <span class="stat-value">${avgPro}g</span>
+      <span class="stat-sub">حداقل هدف: ۸۰ تا ۹۰ گرم</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">روزهای داخل بازه هدف</span>
+      <span class="stat-value">${onTargetDays} از ${count}</span>
+      <span class="stat-sub">بر اساس حالت تمرین/استراحت</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">میانگین فیبر روزانه</span>
+      <span class="stat-value">${avgFiber}g</span>
+      <span class="stat-sub">هدف کنترل چربی احشایی: ۲۸g</span>
+    </div>
+  `;
+}
+
+function renderCharts(days, profile, bmr) {
+  // نمایش حداکثر ۱۴ روز اخیر به ترتیب زمانی (قدیمی‌تر چپ، جدیدتر راست)
+  const chartDays = days.slice(0, 14).reverse();
+
+  // ۱. نمودار روند کالری
+  const maxCal = Math.max(2200, ...chartDays.map(d => d.totals?.calories || 0));
+  const targetRestCal = (profile.targets?.rest?.calories) || 1700;
+  const calTargetBottom = Math.round(21 + (targetRestCal / maxCal) * 132);
+  const bmrBottom = Math.round(21 + (bmr / maxCal) * 132);
+
+  const calBarsHtml = chartDays.map(d => {
+    const c = d.totals?.calories || 0;
+    const mode = getDayTarget(d, profile);
+    const hPct = Math.max(3, Math.round((c / maxCal) * 100));
+    const cls = d.isIncomplete
+      ? "is-incomplete"
+      : c > mode.calMax ? "is-over" : "is-cal";
+
+    return `
+      <div class="bar-col" title="${escapeHtml(d.date)}: ${c} kcal${d.isIncomplete ? " (ناقص)" : ""}">
+        <span class="bar-val">${c}</span>
+        <div class="bar-track-v">
+          <div class="bar-fill-v ${cls}" style="height: ${hPct}%"></div>
+        </div>
+        <span class="bar-date">${shortDate(d.date)}</span>
+      </div>
+    `;
+  }).join("");
+
+  // ۲. نمودار روند پروتئین
+  const maxPro = Math.max(120, ...chartDays.map(d => d.totals?.protein || 0));
+  const proTargetBottom = Math.round(21 + (90 / maxPro) * 132);
+
+  const proBarsHtml = chartDays.map(d => {
+    const p = d.totals?.protein || 0;
+    const hPct = Math.max(3, Math.round((p / maxPro) * 100));
+    const cls = d.isIncomplete ? "is-incomplete" : "is-protein";
+
+    return `
+      <div class="bar-col" title="${escapeHtml(d.date)}: ${p}g پروتئین${d.isIncomplete ? " (ناقص)" : ""}">
+        <span class="bar-val">${p}g</span>
+        <div class="bar-track-v">
+          <div class="bar-fill-v ${cls}" style="height: ${hPct}%"></div>
+        </div>
+        <span class="bar-date">${shortDate(d.date)}</span>
+      </div>
+    `;
+  }).join("");
+
+  // ۳. نمودار دایره‌ای نسبت درشت‌مغذی‌ها (بر اساس کالریِ هر درشت‌مغذی در آخرین روز)
+  const latest = days[0].totals || { protein: 0, carbs: 0, fat: 0 };
+  const pKcal = (latest.protein || 0) * 4;
+  const cKcal = (latest.carbs || 0) * 4;
+  const fKcal = (latest.fat || 0) * 9;
+  const sumMacroKcal = pKcal + cKcal + fKcal;
+
+  let pPct = 0, cPct = 0, fPct = 0;
+  let donutGradient = "conic-gradient(rgba(200,164,93,0.15) 0% 100%)";
+
+  if (sumMacroKcal > 0) {
+    pPct = Math.round((pKcal / sumMacroKcal) * 100);
+    cPct = Math.round((cKcal / sumMacroKcal) * 100);
+    fPct = Math.max(0, 100 - pPct - cPct);
+    const pEnd = pPct;
+    const cEnd = pPct + cPct;
+    donutGradient = `conic-gradient(var(--emerald) 0% ${pEnd}%, var(--steel) ${pEnd}% ${cEnd}%, var(--ember) ${cEnd}% 100%)`;
+  }
+
+  nutritionChartsGrid.innerHTML = `
+    <div class="chart-card is-wide">
+      <div class="chart-header">
+        <span class="chart-title">📊 روند کالری روزانه (${chartDays.length} روز اخیر)</span>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot dot-cal"></span>عادی</span>
+          <span class="legend-item"><span class="legend-dot dot-over"></span>بالای سقف</span>
+          <span class="legend-item"><span class="legend-dot dot-incomplete"></span>ثبت ناقص</span>
+        </div>
+      </div>
+      <div class="bar-chart-wrap">
+        <div class="bar-chart-bars">
+          <div class="chart-ref-line is-target" style="bottom: ${calTargetBottom}px">
+            <span class="chart-ref-label">هدف ${targetRestCal}</span>
+          </div>
+          <div class="chart-ref-line is-bmr" style="bottom: ${bmrBottom}px">
+            <span class="chart-ref-label">BMR ${bmr}</span>
+          </div>
+          ${calBarsHtml}
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">🥩 روند پروتئین روزانه</span>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot dot-protein"></span>گرم پروتئین</span>
+        </div>
+      </div>
+      <div class="bar-chart-wrap">
+        <div class="bar-chart-bars">
+          <div class="chart-ref-line is-target" style="bottom: ${proTargetBottom}px">
+            <span class="chart-ref-label">هدف 90g</span>
+          </div>
+          ${proBarsHtml}
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">⚖️ نسبت درشت‌مغذی‌ها (آخرین روز)</span>
+      </div>
+      <div class="donut-layout">
+        <div class="donut-ring" style="background: ${donutGradient}">
+          <div class="donut-hole">
+            <span class="donut-total">${days[0].totals?.calories || 0}</span>
+            <span class="donut-sub">kcal</span>
+          </div>
+        </div>
+        <div class="donut-legend">
+          <div class="donut-legend-row">
+            <span class="legend-item"><span class="legend-dot dot-protein"></span>پروتئین</span>
+            <strong>${pPct}% (${latest.protein || 0}g)</strong>
+          </div>
+          <div class="donut-legend-row">
+            <span class="legend-item"><span class="legend-dot dot-carbs"></span>کربوهیدرات</span>
+            <strong>${cPct}% (${latest.carbs || 0}g)</strong>
+          </div>
+          <div class="donut-legend-row">
+            <span class="legend-item"><span class="legend-dot dot-fat"></span>چربی</span>
+            <strong>${fPct}% (${latest.fat || 0}g)</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderArchiveList(days, profile) {
+  nutritionArchiveList.innerHTML = days.map((day, index) => {
+    const t = day.totals || { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 };
+    const mode = getDayTarget(day, profile);
+    const modeBadge = day.isTrainingDay
+      ? `<span class="today-badge is-training">🏋️ تمرین</span>`
+      : `<span class="today-badge is-rest">🛋️ استراحت</span>`;
+    const incBadge = day.isIncomplete
+      ? `<span class="today-badge is-incomplete">📝 ناقص</span>`
+      : "";
+
+    const entriesHtml = (day.entries && day.entries.length)
+      ? day.entries.map(e => `
+          <div class="archive-entry">
+            <div class="archive-entry-top">
+              <span class="archive-entry-title">${escapeHtml(e.title)}</span>
+              <span class="archive-entry-time">🕒 ${escapeHtml(e.time || "")}</span>
+            </div>
+            <div class="archive-entry-macros">
+              <span>🔥 ${e.calories} kcal</span>
+              <span>🥩 ${e.protein}g پرو</span>
+              <span>🍚 ${e.carbs}g کرب</span>
+              <span>🥑 ${e.fat}g چربی</span>
+              <span>🌿 ${e.fiber}g فیبر</span>
+            </div>
+            ${e.note ? `<div class="archive-entry-note">💬 ${escapeHtml(e.note)}</div>` : ""}
+          </div>
+        `).join("")
+      : `<div class="archive-entry"><span class="archive-entry-note">وعده‌ای برای این روز ثبت نشده است.</span></div>`;
+
+    return `
+      <details class="archive-day" ${index === 0 ? "open" : ""}>
+        <summary class="archive-day-summary">
+          <div class="archive-day-meta">
+            <span class="archive-day-date">📅 ${escapeHtml(day.date)}</span>
+            ${modeBadge}
+            ${incBadge}
+          </div>
+          <div class="archive-day-stats">
+            <span>🔥 <strong>${t.calories}</strong> / ${mode.calories}</span>
+            <span>🥩 <strong>${t.protein}g</strong> پرو</span>
+            <span>🌿 <strong>${t.fiber}g</strong> فیبر</span>
+          </div>
+        </summary>
+        <div class="archive-entries">
+          ${entriesHtml}
+        </div>
+      </details>
+    `;
+  }).join("");
 }
 
 /* --- Auto-save Note on Typing --- */
@@ -217,18 +683,28 @@ ambientVolume.addEventListener("input", () => {
   ambientAudio.volume = parseFloat(ambientVolume.value);
 });
 
-/* --- Filters & Modal Close --- */
+/* --- Navigation & Personal Lore Events --- */
 navButtons.forEach(btn => {
   btn.addEventListener("click", () => {
-    navButtons.forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentFilter = btn.dataset.filter;
-    shelfTitle.textContent = btn.textContent.toUpperCase();
-    renderBooks();
+    if (btn.dataset.filter === "personal") {
+      setView("personal-hub");
+    } else {
+      setView("medical");
+    }
   });
 });
 
-searchInput.addEventListener("input", renderBooks);
+openNutritionBtn.addEventListener("click", () => setView("personal-nutrition"));
+backToLoreBtn.addEventListener("click", () => setView("personal-hub"));
+
+searchInput.addEventListener("input", () => {
+  if (currentView !== "medical") {
+    setView("medical");
+  } else {
+    renderBooks();
+  }
+});
+
 closeModalBtn.addEventListener("click", () => modal.classList.remove("open"));
 modal.addEventListener("click", e => {
   if (e.target === modal) modal.classList.remove("open");
