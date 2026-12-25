@@ -4,6 +4,10 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-height: 100vh;
   overflow-x: hidden;
@@ -219,131 +223,203 @@ body {
   padding: 60px 20px;
 }
 
-/* Modal Layout */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 100;
-  padding: 20px;
+/* ===== Personal Lore: Pixel Stickers Hub Layout ===== */
+.personal-lore-hub {
+  padding: 22px 10px 40px;
 }
 
-.modal-backdrop.open {
+.lore-stickers-grid {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 52px 64px;
 }
 
-.modal-card {
-  max-width: 800px;
-  width: 100%;
-  max-height: 90vh;
-  padding: 32px;
-  position: relative;
-  overflow-y: auto;
-}
-
-.close-modal {
-  position: absolute;
-  top: 16px;
-  right: 20px;
+.lore-sticker-btn {
   background: none;
   border: none;
-  font-size: 1.9rem;
-  line-height: 1;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   cursor: pointer;
+  width: 210px;
+  text-align: center;
 }
 
-.modal-body {
-  display: grid;
-  grid-template-columns: 205px 1fr;
-  gap: 28px;
-  align-items: start;
+.lore-sticker-btn.is-locked {
+  cursor: not-allowed;
 }
 
-.modal-cover {
-  width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
+.lore-sticker-art {
   display: block;
+  width: 148px;
+  height: 148px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
-.divider {
-  height: 1px;
-  margin: 14px 0;
+.lore-sticker-title,
+.lore-sticker-sub {
+  display: block;
+  width: 100%;
 }
 
-/* Note Section (Top of Modal) */
-.modal-note-section {
+/* ===== Personal Lore: Nutrition Dashboard Layout ===== */
+.nutrition-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.nutrition-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lore-back-btn {
+  padding: 8px 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nutrition-status-msg {
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.nutrition-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Today's Status Card */
+.nutrition-today-card {
+  padding: 24px;
+}
+
+.today-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 18px;
 }
 
-.note-header {
+.today-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-badge {
+  padding: 4px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.today-incomplete-note {
+  padding: 10px 14px;
+  margin-bottom: 18px;
+}
+
+.macro-bars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 24px;
+}
+
+.macro-bar-item.is-primary {
+  grid-column: 1 / -1;
+}
+
+.macro-bar-head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 7px;
 }
 
-.modal-note-section textarea {
+.macro-track {
   width: 100%;
-  min-height: 76px;
-  max-height: 180px;
-  resize: vertical;
-  padding: 10px 12px;
-  outline: none;
-  direction: rtl;
+  height: 11px;
+  overflow: hidden;
+  position: relative;
 }
 
-/* Resources List (Scrolls independently below Note) */
-.resources-header {
-  margin-bottom: 10px;
+.macro-fill {
+  height: 100%;
+  width: 0%;
 }
 
-.modal-resources {
+/* Analytics Summary Cards */
+.nutrition-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 16px;
+}
+
+.stat-card {
+  padding: 18px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 215px;
-  overflow-y: auto;
-  padding-right: 4px;
+  gap: 6px;
 }
 
-.resource-link {
+/* Charts Grid */
+.nutrition-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.chart-card {
+  padding: 20px 22px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 14px;
-  text-decoration: none;
-  padding: 11px 15px;
-  direction: rtl;
 }
 
-.resource-right {
+.chart-card.is-wide {
+  grid-column: 1 / -1;
+}
+
+.chart-header {
   display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
 
-.resource-icon {
-  width: 34px;
-  height: 34px;
-  display: flex;
+.legend-item {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+  gap: 6px;
 }
 
-.resource-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-@media (max-width: 850px) {
-  .layout { grid-template-columns: 1fr; }
-  .sidebar { position: relative; height: auto; }
-  .main-content { padding: 20px; }
-  .modal-body { grid-template-columns: 1fr; }
-  .modal-cover-frame { max-width: 180px; margin: 0 auto; }
-}
+.legend-dot {
+  width: 10px;
+  height: 10px;
