@@ -1,6 +1,7 @@
 let grimoires = [];
 const NOTES_STORAGE_KEY = "firelink_grimoire_notes_v1";
-const NUTRITION_DATA_URL = "tomes/nutrition/data.json";
+const LORE_PASSCODE_KEY = "firelink_lore_passcode_v1";
+const NUTRITION_API_URL = "https://nutrition-bot.6fvk4hn7i4lbf6607x7w78-59q5u0t.workers.dev/api/nutrition";
 
 const DEFAULT_NUTRITION_PROFILE = {
   currentWeight: 75,
@@ -48,6 +49,14 @@ const shelfTitle = document.getElementById("shelfTitle");
 const searchInput = document.getElementById("searchInput");
 const navButtons = document.querySelectorAll(".nav-btn");
 
+const personalFogGate = document.getElementById("personalFogGate");
+const fogGateCard = document.getElementById("fogGateCard");
+const fogGateForm = document.getElementById("fogGateForm");
+const fogPasscodeInput = document.getElementById("fogPasscodeInput");
+const fogSubmitBtn = document.getElementById("fogSubmitBtn");
+const fogFeedback = document.getElementById("fogFeedback");
+const sealLoreBtn = document.getElementById("sealLoreBtn");
+
 const personalLoreHub = document.getElementById("personalLoreHub");
 const openNutritionBtn = document.getElementById("openNutritionBtn");
 const nutritionDashboard = document.getElementById("nutritionDashboard");
@@ -66,9 +75,11 @@ const modalResources = document.getElementById("modalResources");
 const modalNoteInput = document.getElementById("modalNoteInput");
 const noteStatus = document.getElementById("noteStatus");
 
-let currentView = "medical"; // "medical" | "personal-hub" | "personal-nutrition"
+let currentView = "medical"; // "medical" | "personal-fog" | "personal-hub" | "personal-nutrition"
 let activeBookId = null;
 let saveTimer = null;
+let isLoreUnlocked = false;
+let nutritionDataCache = null;
 
 /* --- Helpers --- */
 function escapeHtml(str) {
@@ -100,11 +111,92 @@ function saveBookNote(bookId, text) {
   localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
 }
 
+/* --- Fog Gate Helpers --- */
+function getSavedPasscode() {
+  return (localStorage.getItem(LORE_PASSCODE_KEY) || "").trim();
+}
+
+function showFogFeedback(msg, isInfo = false) {
+  fogFeedback.textContent = msg;
+  fogFeedback.classList.toggle("is-info", isInfo);
+  fogFeedback.hidden = !msg;
+}
+
+function triggerFogReject(msg) {
+  showFogFeedback(msg, false);
+  fogGateCard.classList.remove("is-rejected");
+  void fogGateCard.offsetWidth;
+  fogGateCard.classList.add("is-rejected");
+}
+
+async function fetchSecureNutrition(passcode) {
+  const res = await fetch(`${NUTRITION_API_URL}?v=${Date.now()}`, {
+    method: "GET",
+    headers: { "X-Lore-Passcode": passcode }
+  });
+
+  if (res.status === 401) {
+    const err = new Error("INVALID_PASSCODE");
+    err.code = "INVALID_PASSCODE";
+    throw err;
+  }
+  if (!res.ok) {
+    const err = new Error(`HTTP_${res.status}`);
+    err.code = "SERVER_ERROR";
+    throw err;
+  }
+  return res.json();
+}
+
+async function openPersonalLore() {
+  if (isLoreUnlocked) {
+    setView("personal-hub");
+    return;
+  }
+
+  const saved = getSavedPasscode();
+  setView("personal-fog");
+
+  if (saved) {
+    fogSubmitBtn.disabled = true;
+    showFogFeedback("در حال عبور از مه...", true);
+    try {
+      nutritionDataCache = await fetchSecureNutrition(saved);
+      isLoreUnlocked = true;
+      showFogFeedback("");
+      setView("personal-hub");
+    } catch (err) {
+      if (err.code === "INVALID_PASSCODE") {
+        localStorage.removeItem(LORE_PASSCODE_KEY);
+        triggerFogReject("رمز ذخیره‌شده دیگر معتبر نیست؛ لطفاً رمز جدید را وارد کن.");
+      } else {
+        showFogFeedback("ارتباط با خزانه برقرار نشد — فیلترشکن را چک کن و دوباره امتحان کن.");
+      }
+    } finally {
+      fogSubmitBtn.disabled = false;
+    }
+  } else {
+    showFogFeedback("");
+    fogPasscodeInput.value = "";
+    fogPasscodeInput.focus();
+  }
+}
+
+function sealPersonalLore() {
+  localStorage.removeItem(LORE_PASSCODE_KEY);
+  isLoreUnlocked = false;
+  nutritionDataCache = null;
+  fogPasscodeInput.value = "";
+  showFogFeedback("دروازه مه دوباره مهر و موم شد.", true);
+  setView("personal-fog");
+}
+
 /* --- View Switching --- */
 function setView(viewName) {
   currentView = viewName;
 
   grid.hidden = viewName !== "medical";
+  personalFogGate.hidden = viewName !== "personal-fog";
   personalLoreHub.hidden = viewName !== "personal-hub";
   nutritionDashboard.hidden = viewName !== "personal-nutrition";
 
@@ -114,13 +206,16 @@ function setView(viewName) {
     btn.classList.toggle(
       "active",
       (viewName === "medical" && isMedicalBtn) ||
-      ((viewName === "personal-hub" || viewName === "personal-nutrition") && isPersonalBtn)
+      (viewName !== "medical" && isPersonalBtn)
     );
   });
 
   if (viewName === "medical") {
     shelfTitle.textContent = "MEDICAL ARCHIVES";
     renderBooks();
+  } else if (viewName === "personal-fog") {
+    shelfTitle.textContent = "FOG GATE";
+    countLabel.textContent = "Sealed";
   } else if (viewName === "personal-hub") {
     shelfTitle.textContent = "PERSONAL LORE";
     countLabel.textContent = "2 Relics";
@@ -222,15 +317,21 @@ function openBookModal(book) {
 
 /* --- Personal Lore: Nutrition Analytics Dashboard --- */
 async function loadNutritionDashboard() {
+  const passcode = getSavedPasscode();
+  if (!passcode) {
+    isLoreUnlocked = false;
+    setView("personal-fog");
+    return;
+  }
+
   nutritionStatusMsg.hidden = false;
-  nutritionStatusMsg.textContent = "در حال بارگذاری داده‌های تغذیه از Firelink Shrine...";
+  nutritionStatusMsg.textContent = "در حال بارگذاری داده‌های تغذیه از خزانه امن...";
   nutritionContent.hidden = true;
   nutritionUpdatedAt.textContent = "";
 
   try {
-    const res = await fetch(`${NUTRITION_DATA_URL}?v=${Date.now()}`);
-    if (!res.ok) throw new Error("فایل data.json پیدا نشد.");
-    const data = await res.json();
+    const data = await fetchSecureNutrition(passcode);
+    nutritionDataCache = data;
 
     const days = Array.isArray(data.days) ? data.days : [];
     const profile = data.profile || DEFAULT_NUTRITION_PROFILE;
@@ -249,8 +350,13 @@ async function loadNutritionDashboard() {
     nutritionStatusMsg.hidden = true;
     nutritionContent.hidden = false;
   } catch (err) {
+    if (err.code === "INVALID_PASSCODE") {
+      sealPersonalLore();
+      triggerFogReject("رمز عبور تغییر کرده یا نامعتبر است.");
+      return;
+    }
     countLabel.textContent = "Offline";
-    nutritionStatusMsg.textContent = "خطا در خواندن فایل tomes/nutrition/data.json — مطمئن شو حداقل یک بار از ربات روی دکمه «☁️ ذخیره در Firelink Shrine» زده‌ای.";
+    nutritionStatusMsg.textContent = "خطا در ارتباط با خزانه امن — اگر در ایران هستی، فیلترشکن را روشن کن و دوباره امتحان کن.";
     console.error(err);
   }
 }
@@ -419,10 +525,8 @@ function renderSummaryStats(days, profile) {
 }
 
 function renderCharts(days, profile, bmr) {
-  // نمایش حداکثر ۱۴ روز اخیر به ترتیب زمانی (قدیمی‌تر چپ، جدیدتر راست)
   const chartDays = days.slice(0, 14).reverse();
 
-  // ۱. نمودار روند کالری
   const maxCal = Math.max(2200, ...chartDays.map(d => d.totals?.calories || 0));
   const targetRestCal = (profile.targets?.rest?.calories) || 1700;
   const calTargetBottom = Math.round(21 + (targetRestCal / maxCal) * 132);
@@ -447,7 +551,6 @@ function renderCharts(days, profile, bmr) {
     `;
   }).join("");
 
-  // ۲. نمودار روند پروتئین
   const maxPro = Math.max(120, ...chartDays.map(d => d.totals?.protein || 0));
   const proTargetBottom = Math.round(21 + (90 / maxPro) * 132);
 
@@ -467,7 +570,6 @@ function renderCharts(days, profile, bmr) {
     `;
   }).join("");
 
-  // ۳. نمودار دایره‌ای نسبت درشت‌مغذی‌ها (بر اساس کالریِ هر درشت‌مغذی در آخرین روز)
   const latest = days[0].totals || { protein: 0, carbs: 0, fat: 0 };
   const pKcal = (latest.protein || 0) * 4;
   const cKcal = (latest.carbs || 0) * 4;
@@ -687,13 +789,40 @@ ambientVolume.addEventListener("input", () => {
 navButtons.forEach(btn => {
   btn.addEventListener("click", () => {
     if (btn.dataset.filter === "personal") {
-      setView("personal-hub");
+      openPersonalLore();
     } else {
       setView("medical");
     }
   });
 });
 
+fogGateForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const entered = fogPasscodeInput.value.trim();
+  if (!entered) return;
+
+  fogSubmitBtn.disabled = true;
+  showFogFeedback("در حال عبور از مه...", true);
+
+  try {
+    nutritionDataCache = await fetchSecureNutrition(entered);
+    localStorage.setItem(LORE_PASSCODE_KEY, entered);
+    isLoreUnlocked = true;
+    fogPasscodeInput.value = "";
+    showFogFeedback("");
+    setView("personal-hub");
+  } catch (err) {
+    if (err.code === "INVALID_PASSCODE") {
+      triggerFogReject("مهِ تاریک تو را پس زد... رمز عبور اشتباه است.");
+    } else {
+      showFogFeedback("ارتباط با خزانه برقرار نشد — فیلترشکن را چک کن و دوباره امتحان کن.");
+    }
+  } finally {
+    fogSubmitBtn.disabled = false;
+  }
+});
+
+sealLoreBtn.addEventListener("click", sealPersonalLore);
 openNutritionBtn.addEventListener("click", () => setView("personal-nutrition"));
 backToLoreBtn.addEventListener("click", () => setView("personal-hub"));
 
