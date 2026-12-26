@@ -74,8 +74,42 @@
         <!-- Medical Grimoires Shelf -->
         <div class="bookshelf-grid" id="bookshelfGrid"></div>
 
+        <!-- Personal Lore: Fog Gate (Passcode Lock) -->
+        <div class="fog-gate-view" id="personalFogGate" dir="rtl" hidden>
+          <div class="fog-gate-card" id="fogGateCard">
+            <span class="gothic-corner tl"></span>
+            <span class="gothic-corner tr"></span>
+            <span class="gothic-corner bl"></span>
+            <span class="gothic-corner br"></span>
+
+            <div class="fog-sigil" aria-hidden="true">✦</div>
+            <h4 class="fog-title">دروازه مه مهر و موم شده است</h4>
+            <p class="fog-subtitle">برای ورود به تالار Personal Lore، رمز عبور را وارد کن.</p>
+
+            <form class="fog-form" id="fogGateForm" autocomplete="off">
+              <input
+                type="password"
+                id="fogPasscodeInput"
+                class="fog-input"
+                placeholder="رمز دروازه مه..."
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="fog-submit-btn" id="fogSubmitBtn">
+                عبور از مه — Traverse the Fog
+              </button>
+            </form>
+
+            <p class="fog-feedback" id="fogFeedback" hidden></p>
+          </div>
+        </div>
+
         <!-- Personal Lore: Pixel Stickers Hub (images live in theme.css) -->
         <div class="personal-lore-hub" id="personalLoreHub" hidden>
+          <div class="lore-hub-topbar" dir="rtl">
+            <button type="button" class="lore-seal-btn" id="sealLoreBtn">🔒 مهر و موم مجدد دروازه</button>
+          </div>
+
           <div class="lore-stickers-grid">
             <button type="button" class="lore-sticker-btn" id="openNutritionBtn" data-lore="nutrition">
               <span class="lore-sticker-art lore-icon-nutrition" aria-hidden="true"></span>
