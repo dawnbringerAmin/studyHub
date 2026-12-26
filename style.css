@@ -223,6 +223,112 @@ body {
   padding: 60px 20px;
 }
 
+/* ===== Personal Lore: Fog Gate Layout ===== */
+.fog-gate-view {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 390px;
+  padding: 36px 16px;
+}
+
+.fog-gate-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 460px;
+  padding: 44px 36px 38px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.fog-mist-aura {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.fog-gate-card > *:not(.fog-mist-aura):not(.gothic-corner) {
+  position: relative;
+  z-index: 1;
+}
+
+.fog-sigil {
+  font-size: 1.8rem;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.fog-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+}
+
+.fog-title {
+  margin: 2px 0 4px;
+  font-size: 1.55rem;
+  letter-spacing: 0.14em;
+}
+
+.fog-divider {
+  width: 140px;
+  height: 1px;
+  margin: 4px 0 8px;
+}
+
+.fog-subtitle {
+  margin: 0 0 18px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  max-width: 340px;
+}
+
+.fog-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fog-input {
+  width: 100%;
+  padding: 13px 16px;
+  text-align: center;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+}
+
+.fog-submit-btn {
+  width: 100%;
+  padding: 13px 18px;
+  font-size: 0.84rem;
+  letter-spacing: 0.2em;
+  cursor: pointer;
+}
+
+.fog-feedback {
+  margin: 10px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.lore-hub-topbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+.lore-seal-btn {
+  padding: 8px 14px;
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
 /* ===== Personal Lore: Pixel Stickers Hub Layout ===== */
 .personal-lore-hub {
   padding: 22px 10px 40px;
@@ -741,4 +847,5 @@ body {
   .macro-bars-grid { grid-template-columns: 1fr; }
   .nutrition-charts-grid { grid-template-columns: 1fr; }
   .lore-sticker-art { width: 124px; height: 124px; }
+  .fog-gate-card { padding: 34px 22px 28px; }
 }
