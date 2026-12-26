@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Firelink Shrine — The Grand Archive</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="theme.css?v=2" />
 </head>
 <body>
 
@@ -75,28 +75,31 @@
         <div class="bookshelf-grid" id="bookshelfGrid"></div>
 
         <!-- Personal Lore: Fog Gate (Passcode Lock) -->
-        <div class="fog-gate-view" id="personalFogGate" dir="rtl" hidden>
+        <div class="fog-gate-view" id="personalFogGate" hidden>
           <div class="fog-gate-card" id="fogGateCard">
             <span class="gothic-corner tl"></span>
             <span class="gothic-corner tr"></span>
             <span class="gothic-corner bl"></span>
             <span class="gothic-corner br"></span>
 
+            <div class="fog-mist-aura" aria-hidden="true"></div>
             <div class="fog-sigil" aria-hidden="true">✦</div>
-            <h4 class="fog-title">دروازه مه مهر و موم شده است</h4>
-            <p class="fog-subtitle">برای ورود به تالار Personal Lore، رمز عبور را وارد کن.</p>
+            <span class="fog-eyebrow">SANCTUM SEALED</span>
+            <h4 class="fog-title">TRAVERSE THE FOG</h4>
+            <div class="fog-divider"></div>
+            <p class="fog-subtitle">Speak the passkey to part the mist and enter Personal Lore.</p>
 
             <form class="fog-form" id="fogGateForm" autocomplete="off">
               <input
                 type="password"
                 id="fogPasscodeInput"
                 class="fog-input"
-                placeholder="رمز دروازه مه..."
+                placeholder="Enter passkey..."
                 autocomplete="off"
                 required
               />
               <button type="submit" class="fog-submit-btn" id="fogSubmitBtn">
-                عبور از مه — Traverse the Fog
+                TRAVERSE THE FOG
               </button>
             </form>
 
@@ -106,8 +109,8 @@
 
         <!-- Personal Lore: Pixel Stickers Hub (images live in theme.css) -->
         <div class="personal-lore-hub" id="personalLoreHub" hidden>
-          <div class="lore-hub-topbar" dir="rtl">
-            <button type="button" class="lore-seal-btn" id="sealLoreBtn">🔒 مهر و موم مجدد دروازه</button>
+          <div class="lore-hub-topbar">
+            <button type="button" class="lore-seal-btn" id="sealLoreBtn">✦ SEAL THE FOG GATE</button>
           </div>
 
           <div class="lore-stickers-grid">
@@ -200,6 +203,6 @@
     </div>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
