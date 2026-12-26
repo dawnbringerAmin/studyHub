@@ -159,7 +159,7 @@ async function openPersonalLore() {
 
   if (saved) {
     fogSubmitBtn.disabled = true;
-    showFogFeedback("در حال عبور از مه...", true);
+    showFogFeedback("Parting the fog...", true);
     try {
       nutritionDataCache = await fetchSecureNutrition(saved);
       isLoreUnlocked = true;
@@ -168,9 +168,9 @@ async function openPersonalLore() {
     } catch (err) {
       if (err.code === "INVALID_PASSCODE") {
         localStorage.removeItem(LORE_PASSCODE_KEY);
-        triggerFogReject("رمز ذخیره‌شده دیگر معتبر نیست؛ لطفاً رمز جدید را وارد کن.");
+        triggerFogReject("The old seal has faded. Speak the new passkey.");
       } else {
-        showFogFeedback("ارتباط با خزانه برقرار نشد — فیلترشکن را چک کن و دوباره امتحان کن.");
+        showFogFeedback("The vault is unreachable. Check your connection / VPN and try again.");
       }
     } finally {
       fogSubmitBtn.disabled = false;
@@ -187,7 +187,7 @@ function sealPersonalLore() {
   isLoreUnlocked = false;
   nutritionDataCache = null;
   fogPasscodeInput.value = "";
-  showFogFeedback("دروازه مه دوباره مهر و موم شد.", true);
+  showFogFeedback("The fog gate has been sealed once more.", true);
   setView("personal-fog");
 }
 
@@ -352,7 +352,7 @@ async function loadNutritionDashboard() {
   } catch (err) {
     if (err.code === "INVALID_PASSCODE") {
       sealPersonalLore();
-      triggerFogReject("رمز عبور تغییر کرده یا نامعتبر است.");
+      triggerFogReject("The old seal has faded. Speak the new passkey.");
       return;
     }
     countLabel.textContent = "Offline";
@@ -802,7 +802,7 @@ fogGateForm.addEventListener("submit", async e => {
   if (!entered) return;
 
   fogSubmitBtn.disabled = true;
-  showFogFeedback("در حال عبور از مه...", true);
+  showFogFeedback("Parting the fog...", true);
 
   try {
     nutritionDataCache = await fetchSecureNutrition(entered);
@@ -813,9 +813,9 @@ fogGateForm.addEventListener("submit", async e => {
     setView("personal-hub");
   } catch (err) {
     if (err.code === "INVALID_PASSCODE") {
-      triggerFogReject("مهِ تاریک تو را پس زد... رمز عبور اشتباه است.");
+      triggerFogReject("The fog rejects your offering. Invalid passkey.");
     } else {
-      showFogFeedback("ارتباط با خزانه برقرار نشد — فیلترشکن را چک کن و دوباره امتحان کن.");
+      showFogFeedback("The vault is unreachable. Check your connection / VPN and try again.");
     }
   } finally {
     fogSubmitBtn.disabled = false;
